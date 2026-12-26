@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>야광시</title>
+<meta name="description" content="야광시(夜光市)는 브라우저에서 바로 하는 3D 오픈월드 사이버펑크 액션 게임이다. 비 내리는 밤의 네온 도시, 해가 지지 않는 바닷가 낮 도시 '윤슬시', 슈퍼카만 달리는 어스름 항구 도시 '향나루'를 오가며 차와 바이크와 하늘을 나는 차, 등불로 빚은 붉은 새 주작을 타고, 전기 무기로 싸우고, 야경대 추적을 따돌리며 배달·경주·이야기 임무를 한다. 주변 불을 전부 끄는 '소등' 기술이 핵심. 키보드·마우스, 터치, 게임패드 지원. Open-world neon city driving and action game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&text=%E4%B8%89%E5%85%89%E5%86%B0%E5%93%81%E5%A4%9C%E5%A4%A7%E5%AE%A4%E5%AE%B6%E5%AF%B6%E5%B8%86%E5%BA%97%E6%88%BF%E6%97%85%E6%9C%88%E6%A8%93%E6%B5%B7%E7%87%92%E7%8F%A0%E7%90%86%E7%95%B6%E7%B2%A5%E7%B4%85%E7%B8%AB%E8%87%98%E8%8C%B6%E8%97%A5%E8%A1%8C%E8%A3%81%E9%85%92%E9%87%91%E9%8B%AA%E9%9B%80%E9%A4%85%E9%A4%A8%E9%AB%AE%E9%AD%9A%E9%AE%AE%E9%BA%B5%E9%BA%BB&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff1df;--dim:#cdb9ae;--lamp:#ff6b3d;--jade:#5df2c4;--bg:#150b17;--glass:rgba(24,12,26,.72);--line:rgba(255,241,223,.18);
+--disp:"Black Han Sans","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;--sign:"Do Hyeon","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;--body:"IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overscroll-behavior:none}
+body{user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:600 16px/1.2 var(--body);color:var(--ink);background:none;border:1px solid var(--line);border-radius:4px;min-height:44px;padding:10px 18px;cursor:pointer}
+button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid var(--jade);outline-offset:2px}
+button.main{background:var(--lamp);border-color:var(--lamp);color:#230a05;font-size:19px;padding:14px 30px}
+button.main:hover{background:#ff8558}button:disabled{opacity:.5;cursor:default}
+h1,h2,h3,p{margin:0}h2{font:400 34px/1.1 var(--disp)}
+[hidden]{display:none!important}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+.full{position:fixed;inset:0;z-index:20;overflow:auto;touch-action:pan-y}
+kbd{font:600 13px/1 var(--body);display:inline-block;min-width:26px;text-align:center;padding:6px 7px;border-radius:4px;background:rgba(255,241,223,.14);border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" tabindex="0" aria-label="야광시 게임 화면"></canvas>
+
+<style>
+#title{display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,5vw,64px);background:linear-gradient(90deg,rgba(21,11,23,.78),rgba(21,11,23,.12) 62%,transparent),linear-gradient(0deg,rgba(21,11,23,.85),transparent 48%)}
+#title h1{font:400 clamp(92px,20vw,250px)/.92 var(--disp);letter-spacing:-.02em;color:#fff6ea;text-shadow:0 0 18px rgba(255,107,61,.85),0 0 70px rgba(255,107,61,.55)}
+#title .sub{font-size:clamp(17px,2.2vw,22px);margin:18px 0 24px;max-width:34em;color:var(--ink)}
+#title .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#title .tip{margin-top:18px;font-size:14px;color:var(--dim);max-width:44em}
+#load{height:4px;width:min(360px,80vw);background:rgba(255,241,223,.2);margin-top:16px}#load i{display:block;height:100%;width:4%;background:var(--jade);transition:width .25s}
+</style>
+<section id="title" class="full">
+  <h1>야광시</h1>
+  <p class="sub">밤에도 불이 꺼지지 않는 섬. 심야 배달부 서하루가 도시의 스위치를 훔치러 간다.</p>
+  <div class="row"><button id="bStart" class="main" disabled>도시 켜는 중</button><button id="bNew" hidden>처음부터</button><button id="bHow">조작법</button></div>
+  <div id="load"><i></i></div>
+  <p class="tip" id="tipLine">헤드폰을 끼면 라디오와 빗소리가 더 잘 들려요.</p>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+#obj{position:absolute;left:20px;top:18px;max-width:min(340px,46vw);padding-left:14px;border-left:4px solid var(--lamp)}
+#obj b{display:block;font:400 23px/1.15 var(--sign)}#obj span{display:block;font-size:15px;margin-top:4px;font-weight:400}#obj em{font-style:normal;color:var(--jade);font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+#stat{position:absolute;right:20px;top:16px;text-align:right}
+#money{font:400 28px/1 var(--disp);color:var(--ink);font-variant-numeric:tabular-nums}#money small{font:600 14px var(--body);color:var(--jade);margin-left:5px}
+#heat{margin-top:10px;display:flex;gap:4px;justify-content:flex-end;opacity:0;transition:opacity .3s}#heat.on{opacity:1}
+#heat i{width:26px;height:9px;transform:skewX(-24deg);background:rgba(255,241,223,.16)}#heat i.on{background:var(--lamp);box-shadow:0 0 12px var(--lamp)}#heat.hide i.on{animation:bl .7s steps(2) infinite}
+#heatT{font-size:13px;color:var(--ink);margin-top:5px;min-height:20px}
+@keyframes bl{50%{opacity:.25}}
+#mm{position:absolute;left:18px;bottom:18px;width:190px}
+#mm canvas{width:190px;height:190px;border-radius:50%;display:block;box-shadow:0 0 0 3px rgba(21,11,23,.85),0 0 0 5px rgba(255,241,223,.35)}
+.bar{height:8px;margin-top:9px;background:rgba(21,11,23,.7);position:relative;transform:skewX(-24deg);overflow:hidden}.bar i{position:absolute;inset:0;transform-origin:0 50%}
+#hp i{background:var(--lamp)}#en i{background:var(--jade)}
+#gun{position:absolute;right:20px;bottom:20px;text-align:right}
+#gun .n{font:400 24px/1.1 var(--sign)}#gun .a{font:400 40px/1 var(--disp);font-variant-numeric:tabular-nums}#gun .a small{font:600 16px var(--body);color:var(--dim);margin-left:6px}
+#gun .s{font-size:14px;color:var(--dim);margin-top:4px}
+#ab{position:absolute;right:20px;bottom:128px;display:flex;gap:8px}
+#ab div{width:54px;height:54px;border-radius:4px;background:rgba(21,11,23,.66);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;line-height:1.15;text-align:center;position:relative;overflow:hidden}
+#ab div i{position:absolute;inset:0;background:rgba(93,242,196,.28);transform-origin:50% 100%}#ab div.no{opacity:.4}
+#ab b{position:relative}#ab span{position:relative;font-size:12px;color:var(--dim);font-weight:400;display:block}
+#xh{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:.9;transition:transform .08s}
+#xh::before,#xh::after{content:"";position:absolute;background:var(--ink);box-shadow:0 0 3px #000}#xh::before{left:12px;top:0;width:2px;height:26px;clip-path:polygon(0 0,100% 0,100% 30%,0 30%,0 70%,100% 70%,100% 100%,0 100%)}#xh::after{top:12px;left:0;height:2px;width:26px;clip-path:polygon(0 0,30% 0,30% 100%,70% 100%,70% 0,100% 0,100% 100%,0 100%)}
+#xh.hit::before,#xh.hit::after{background:var(--lamp)}#xh.hit{transform:rotate(45deg) scale(1.15)}
+#prompt{position:absolute;left:50%;bottom:calc(20vh + 76px);transform:translateX(-50%);background:var(--glass);padding:8px 14px;border-radius:4px;white-space:nowrap}
+#say{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(620px,calc(100vw - 520px));min-width:320px;background:var(--glass);border-radius:4px;padding:12px 16px 13px;display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center}
+#say svg{width:52px;height:52px;border-radius:4px}#say b{color:var(--jade);font-size:14px;display:block}#say p{font-weight:400;font-size:17px;line-height:1.45;text-shadow:none}
+#toast{position:absolute;left:50%;top:15vh;transform:translateX(-50%);text-align:center;width:90vw}
+#toast b{display:block;font:400 clamp(32px,5.4vw,60px)/1.1 var(--disp);text-shadow:0 0 26px rgba(255,107,61,.7),0 2px 5px #000}#toast span{display:block;margin-top:6px;font-size:18px;font-weight:600}
+#zone{position:absolute;left:22px;bottom:262px;font:400 30px/1.1 var(--sign);opacity:0;transition:opacity .6s}#zone.on{opacity:1}#zone small{display:block;font:600 14px var(--body);color:var(--dim);margin-top:4px}
+#dmg{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,50,30,.62));opacity:0}
+#boss{position:absolute;left:50%;top:22px;transform:translateX(-50%);width:min(520px,44vw);text-align:center}#boss .bar{height:12px}#boss .bar i{background:#fff}
+#mark{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;text-align:center}
+#mark::before{content:"";position:absolute;inset:5px;background:var(--lamp);transform:rotate(45deg);box-shadow:0 0 12px var(--lamp)}#mark span{position:absolute;top:26px;left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap}
+@media(max-width:900px){#mm{width:128px;left:12px;bottom:auto;top:12px}#mm canvas{width:128px;height:128px}#obj{left:156px;top:12px;max-width:calc(100vw - 290px)}#obj b{font-size:17px}#obj span{font-size:14px}#stat{right:62px;top:14px}#money{font-size:21px}#heat i{width:16px}#zone{left:16px;bottom:auto;top:178px;font-size:20px}
+#say{bottom:auto;top:178px;width:min(560px,calc(100vw - 24px));min-width:0;padding:9px 12px;grid-template-columns:40px 1fr;gap:10px}#say svg{width:40px;height:40px}#say p{font-size:15px}#prompt{bottom:auto;top:58%}#boss{top:160px;width:70vw}}
+@media(max-width:480px){#obj{left:150px;top:62px;max-width:calc(100vw - 162px)}#stat{right:60px}}
+.touch #gun,.touch #ab{display:none}
+.cine #hud>*:not(#say):not(#toast){opacity:0!important}.cine #touch,.cine #bMenu{visibility:hidden}
+@media(max-height:480px){.touch #say{top:auto;bottom:10px;left:172px;transform:none;width:calc(100vw - 440px);padding:7px 10px}.touch #say p{font-size:14px;line-height:1.35}.touch #zone{top:150px;left:170px}.touch #toast{top:60px}.touch #prompt{top:auto;bottom:96px}}
+</style>
+<section id="hud" hidden>
+  <div id="dmg"></div>
+  <div id="mark" hidden><span></span></div>
+  <div id="obj" hidden><b></b><span></span><em></em></div>
+  <div id="boss" hidden><span></span><div class="bar"><i></i></div></div>
+  <div id="stat"><div id="money"><span>0</span><small>루멘</small></div><div id="heat"><i></i><i></i><i></i><i></i><i></i></div><div id="heatT"></div></div>
+  <div id="mm"><canvas width="380" height="380"></canvas><div class="bar" id="hp"><i></i></div><div class="bar" id="en"><i></i></div></div>
+  <div id="zone"><span></span><small></small></div>
+  <div id="ab"><div id="abE"><i></i><b>소등<span>Q</span></b></div><div id="abD"><i></i><b>대시<span>C</span></b></div></div>
+  <div id="gun"><div class="n"></div><div class="a"></div><div class="s"></div></div>
+  <div id="xh"></div>
+  <div id="prompt" hidden></div>
+  <div id="say" hidden><svg viewBox="0 0 52 52"></svg><div><b></b><p></p></div></div>
+  <div id="toast" hidden><b></b><span></span></div>
+</section>
+
+<style>
+#touch{position:fixed;inset:0;z-index:6;touch-action:none}
+#touch button{position:absolute;width:64px;height:64px;border-radius:50%;padding:0;font-size:14px;background:rgba(24,12,26,.5);border:2px solid rgba(255,241,223,.42);touch-action:none}
+#touch button.on{background:rgba(255,107,61,.6)}
+#touch .big{width:86px;height:86px;font-size:17px;border-color:var(--lamp)}
+#stick{position:absolute;left:22px;bottom:26px;width:138px;height:138px;border-radius:50%;border:2px solid rgba(255,241,223,.32);background:rgba(24,12,26,.3);pointer-events:none}#stick i{position:absolute;left:41px;top:41px;width:56px;height:56px;border-radius:50%;background:rgba(255,241,223,.6)}
+#bMenu{position:fixed;right:10px;top:10px;z-index:7;width:44px;min-height:44px;padding:0;background:var(--glass)}
+#bMenu i{display:block;width:18px;height:2px;margin:4px auto;background:var(--ink)}
+</style>
+<section id="touch" hidden>
+  <div id="stick"><i></i></div>
+  <button data-k="fire" class="big" style="right:24px;bottom:96px">사격</button>
+  <button data-k="gas" class="big" style="right:24px;bottom:96px">가속</button>
+  <button data-k="jump" style="right:122px;bottom:26px">점프</button>
+  <button data-k="brake" style="right:122px;bottom:26px">후진</button>
+  <button data-k="hand" style="right:122px;bottom:104px">드리프트</button>
+  <button data-k="dash" style="right:122px;bottom:104px">대시</button>
+  <button data-k="sprint" style="right:34px;bottom:20px">부스트</button>
+  <button data-k="use" style="right:34px;bottom:196px">탑승</button>
+  <button data-k="emp" style="right:112px;bottom:182px">소등</button>
+  <button data-k="wep" style="right:188px;bottom:62px">무기</button>
+  <button data-k="map" style="right:188px;bottom:138px">지도</button>
+  <button data-k="bird" style="right:188px;bottom:214px;border-color:#ff6b3d">주작</button>
+</section>
+<button id="bMenu" hidden aria-label="메뉴"><i></i><i></i><i></i></button>
+
+<style>
+.panel{background:rgba(21,11,23,.86);display:grid;place-items:center;padding:20px}
+.card{width:min(880px,100%);padding:4px}
+.card h2{font-size:clamp(32px,6vw,52px);margin-bottom:18px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:20px 36px;margin-bottom:22px}
+.keys h3{font:400 24px/1.2 var(--sign);color:var(--jade);margin-bottom:8px}.keys p{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:center}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px 32px;margin-bottom:24px}.sets label{display:block;font-size:15px}
+input[type=range]{width:100%;height:32px;accent-color:var(--lamp)}
+.seg{display:flex;gap:6px;margin-top:4px}.seg button{flex:1;padding:8px}.seg button.on{background:var(--ink);color:#230a05}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+#shopL{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px;margin-bottom:20px}
+#shopL button{text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:13px 14px;background:rgba(255,241,223,.06)}#shopL small{grid-column:1/-1;font-weight:400;font-size:14px;color:var(--dim);line-height:1.4}#shopL i{font-style:normal;color:var(--jade)}
+#mapP canvas{width:min(92vw,100vh - 158px);height:min(92vw,100vh - 158px);min-width:260px;min-height:260px;margin:0 auto;display:block;cursor:crosshair;touch-action:none}
+#mapP .side{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:10px;font-size:14px;align-items:center;justify-content:center;max-width:min(92vw,760px)}#mapP .side span[hidden]{display:none}#mapP .side span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;background:var(--c);transform:rotate(45deg)}
+#mapP button{margin:0}#mapP .side::after{content:none}
+</style>
+<section id="how" class="full panel" hidden><div class="card"><h2>조작법</h2><div class="keys" id="keyL"></div><button class="main" data-close>확인</button></div></section>
+<section id="pause" class="full panel" hidden><div class="card"><h2>잠깐 멈춤</h2>
+  <div class="sets">
+    <label>음악 크기<input type="range" id="sMus" min="0" max="100"></label>
+    <label>효과음 크기<input type="range" id="sSfx" min="0" max="100"></label>
+    <label>시점 감도<input type="range" id="sSen" min="20" max="200"></label>
+    <div style="font-size:15px">화질<div class="seg" id="sQ"><button data-q="0">가볍게</button><button data-q="1">보통</button><button data-q="2">화려하게</button></div></div>
+  </div>
+  <div class="row"><button class="main" id="bResume">계속하기</button><button id="bMap">지도</button><button id="bHow2">조작법</button><button id="bAbort" hidden>임무 포기</button><button id="bUnstuck">길에서 다시 시작</button></div></div></section>
+<section id="shop" class="full panel" hidden><div class="card"><h2>개조소</h2><p style="margin:-8px 0 16px;color:var(--dim)">가진 루멘 <b id="shopM" style="color:var(--jade)"></b></p><div id="shopL"></div><button class="main" id="bShopX">나가기</button></div></section>
+<style>
+#home .card{align-self:start}#home h3{font:400 28px/1.2 var(--sign);margin:20px 0 10px;display:flex;gap:12px;align-items:baseline}#home h3 small{font:400 15px var(--body);color:var(--dim)}
+.hl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:12px}.hc{background:rgba(255,241,223,.06);border:1px solid var(--line);border-radius:4px;padding:12px;display:grid;gap:3px;align-content:start}
+.hc canvas{width:100%;aspect-ratio:380/176;background:radial-gradient(ellipse at 50% 88%,rgba(197,140,255,.28),transparent 62%)}.hc b{font:400 24px/1.1 var(--sign)}.hc small{font-size:14px;color:var(--dim)}.hc .row{margin-top:8px}.hc button{flex:1 1 auto;padding:8px 6px;font-size:15px;white-space:nowrap}.hl .none{color:var(--dim);grid-column:1/-1}
+</style>
+<section id="home" class="full panel" hidden><div class="card"><div style="display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap"><h2 style="margin:0">차고</h2><p style="color:var(--dim)">가진 루멘 <b id="homeM" style="color:var(--jade)"></b></p><button class="main" id="bHomeX">나가기</button></div>
+  <h3>내 차 <small id="homeN"></small></h3><div id="homeL" class="hl"></div><h3>새 차 사기</h3><div id="homeB" class="hl"></div></div></section>
+<section id="mapP" class="full panel" hidden><div><canvas width="1200" height="1200"></canvas><div class="side"><span style="--c:#ff6b3d">이야기 임무</span><span style="--c:#5df2c4">배달</span><span style="--c:#ff7fc0">경주</span><span style="--c:#c58cff">차고</span><span style="--c:#8fb8ff">정비소</span><span style="--c:#ffd36b">개조소</span><span id="lgS" style="--c:#39d0ff" hidden>슈퍼카 전시장</span><span style="--c:#fff3dc">옆 도시 터널</span><i style="flex-basis:100%;height:0"></i><button class="bTrip main" style="font-size:16px;padding:10px 18px"></button> <button class="bTrip main" style="font-size:16px;padding:10px 18px"></button><button id="bMapX">닫기</button></div></div></section>
+<style>
+#trip{z-index:30;display:grid;place-items:center;align-content:center;text-align:center;overflow:hidden;color:#fff6ea}#trip h2{font-size:clamp(72px,15vw,170px);line-height:1;position:relative;text-shadow:0 3px 24px rgba(20,30,60,.35)}#trip p{font-size:clamp(17px,2.2vw,22px);font-weight:600;position:relative;margin-top:14px}
+#trip i{position:absolute;left:50%;border-radius:50%;width:min(46vw,46vh);aspect-ratio:1;transform:translateX(-50%)}#trip u{position:absolute;left:-5%;right:-5%;bottom:0;height:27vh}
+#trip.sun{background:linear-gradient(#2f86cf,#9fd6ee 72%)}#trip.sun i{top:16vh;background:#ffd35c;box-shadow:0 0 0 5vmin rgba(255,211,92,.3),0 0 0 11vmin rgba(255,211,92,.16)}#trip.sun u{background:repeating-linear-gradient(178deg,#1d8fa0 0 16px,#35adb8 16px 30px)}
+#trip.dusk{background:linear-gradient(#0d1233,#4b2352 52%,#e0623a 82%)}#trip.dusk i{top:20vh;width:min(70vw,30vh);border-radius:0;aspect-ratio:1.5;background:#c22f2a;clip-path:polygon(48% 0,100% 22%,92% 100%,50% 100%,50% 0,46% 6%,46% 100%,6% 100%,0 34%)}#trip.dusk u{background:repeating-linear-gradient(178deg,#1a1c44 0 16px,#5a2f55 16px 30px)}
+#trip.moon{background:linear-gradient(#170b1f,#5a2a58 74%)}#trip.moon i{top:13vh;background:radial-gradient(circle at 34% 42%,#3a1c40 0 58%,#fff1c9 60%)}#trip.moon u{background:repeating-linear-gradient(178deg,#1c1030 0 16px,#3a1c48 16px 30px)}
+.day #hud{text-shadow:0 1px 2px rgba(10,20,40,.95),0 0 9px rgba(10,20,40,.7)}.day #obj,.day #stat{background:rgba(24,12,26,.5);padding:9px 14px;border-radius:0 4px 4px 0}.day #stat{border-radius:4px;margin:-6px -8px 0 0}.touch #stat{right:68px}.day #heat:not(.on){display:none}.day #heatT{min-height:0}.day #gun{background:rgba(24,12,26,.46);padding:8px 14px;border-radius:4px;margin:0 -8px -8px 0}
+</style>
+<section id="trip" class="full" hidden><i></i><u></u><h2></h2><p></p></section>
+<section id="err" class="full panel" hidden><div class="card"><h2>도시를 켜지 못했어요</h2><p id="errT"></p></div></section>
+<script type="module">
