@@ -460,9 +460,10 @@ function deckY(x,z,v){const D=DECK[v];if(!D)return -99;const a=abs(D.v?z:x),o=ab
 const onIsland=(x,z)=>baseH(x,z)>-1;
 const baseH=(x,z)=>WI===2?base3(x,z):DAY?base2(x,z):abs(x)<ISL&&abs(z)<ISL||hyp(x-LH.x,z-LH.z)<22?0:-9;
 const footH=(x,z,y)=>{const g=groundH(x,z,y);return g<-3.7?0:g;};
-function groundH(x,z,y){let h=baseH(x,z);for(let v=0;v<2;v++){const d=deckY(x,z,v);if(d>h&&y>d-1.1)h=d;}
-  for(const r of city.ramps){const u=(z-r.z)*r.d+r.len/2;if(abs(x-r.x)<r.w/2&&u>0&&u<r.len){const q=r.h*u/r.len;if(q>h&&y>q-.9)h=q;}}
-  const c=city.cells[cellI(z)*(NL+2)+cellI(x)];for(const s of c)if(s.h>h&&y>s.h-.5&&x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1)h=s.h;return h;}
+let _ramp=false;
+function roadH(x,z,y){let h=baseH(x,z);_ramp=false;for(let v=0;v<2;v++){const d=deckY(x,z,v);if(d>h&&y>d-1.1)h=d;}
+  for(const r of city.ramps){const u=(z-r.z)*r.d+r.len/2;if(abs(x-r.x)<r.w/2&&u>0&&u<r.len){const q=r.h*u/r.len;if(q>h&&y>q-.9){h=q;_ramp=true;}}}return h;}
+function groundH(x,z,y){let h=roadH(x,z,y);const c=city.cells[cellI(z)*(NL+2)+cellI(x)];for(const s of c)if(s.h>h&&y>s.h-.5&&x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1)h=s.h;return h;}
 const _hit={hit:false,nx:0,nz:0,d:0};
 function pushOut(o,r,y,H=1.4){ // 원을 건물 밖으로
   _hit.hit=false;const c=city.cells[cellI(o.z)*(NL+2)+cellI(o.x)];
@@ -617,7 +618,7 @@ function hillB3(x,z){const t=-ISL-z,e=smooth(ISL+30,ISL-340,abs(x))*smooth(-2440
   const n=54+pk+11*Math.sin(x*.011+z*.006)+6*Math.sin(x*.027-z*.021);return smooth(0,610,t)*n*e-(1-e)*9;}
 function road3(x,z){const px=pathX3(z),s=(pathX3(z+2)-pathX3(z-2))/4;return{px,d:abs(x-px)/hyp(1,s)};}
 const OBS={x:152,z:-1996,y:0};
-function hill3(x,z){const t=-ISL-z;if(t<=0)return 0;let h=hillB3(x,z);if(t<640){const{px,d}=road3(x,z);if(d<20)h=lerp(h,hillB3(px,z),smooth(20,7,d));}if(t>540){const q=hyp(x-OBS.x,z-OBS.z);if(q<62){if(!OBS.y)OBS.y=hillB3(OBS.x,OBS.z)+1.5;h=lerp(h,OBS.y,smooth(62,20,q));}}return h;}
+function hill3(x,z){const t=-ISL-z;if(t<=0)return 0;let h=hillB3(x,z);if(t<640){const{px,d}=road3(x,z);if(d<20)h=lerp(h,hillB3(px,z),smooth(20,7,d)*smooth(640,602,t));}if(t>540){const q=hyp(x-OBS.x,z-OBS.z);if(q<62){if(!OBS.y)OBS.y=hillB3(OBS.x,OBS.z)+1.5;h=lerp(h,OBS.y,smooth(62,20,q));}}return h;}
 function base3(x,z){if(abs(x)>ISL||z>ISL)return -9;if(z<-ISL)return hill3(x,z);if(z>HZ0&&z<HZ1){for(const i of BRI)if(abs(x-(i-14)*96)<(i===14?19:14))return 0;return -9;}return 0;}
 // 항구를 건너는 길찾기: 가장 덜 도는 다리로
 function route3(ax,az,bx,bz){const mid=(HZ0+HZ1)/2,wa=az>HZ0&&az<HZ1,wb=bz>HZ0&&bz<HZ1,on=x=>BRI.find(i=>abs(x-L(i))<20);const N=L(JH0),S=L(JH1);
@@ -761,7 +762,7 @@ function genCity3(){
   {const z=1422,x=-1060;box(x,-5,z,300,11,34,'#2a3a5a');box(x+168,-4,z,40,9.5,24,'#2a3a5a',0,0,0);box(x,5.9,z,298,.3,33,'#8a3a2a');box(x-132,6,z,18,22,28,'#d8dce0');box(x-132,28,z,22,4,32,'#e8ecf0');box(x-132,24,z,18.4,1.2,28.4,'#ffe9b0',3);for(let a=0;a<18;a++)for(let b=0;b<5;b++){const n=r.i(1,5);for(let k=0;k<n;k++)box(x-108+a*14,6.2+k*2.65,z-12+b*6,13,2.6,5.4,r.p(['#a3482c','#2c6b70','#c08a34','#4b5a8a','#8a8f93','#7a3350']));}for(let k=0;k<7;k++)box(x-140+k*48,6,z-17,.4,.6,.4,'#ffe0b0',8);}
   // 봉우리: 가드레일, 등, 전망대, 산악 전차, 나무
   const railP=(z,q)=>{const s=(pathX3(z+2)-pathX3(z-2))/4,l=hyp(1,s),x=pathX3(z)+q*7.6/l,zz=z-q*7.6*s/l;return[x,hill3(x,zz),zz];};for(let z=-ISL-6;z>-1955;z-=9){const{px}=road3(0,z),s=(pathX3(z+2)-pathX3(z-2))/4,a=Math.atan2(s,1),y=hill3(px,z);for(const q of[-1,1]){const A=railP(z,q),B=railP(z-9,q),dx=B[0]-A[0],dy=B[1]-A[1],dz=B[2]-A[2];box(A[0],A[1]-.4,A[2],.14,1.25,.14,'#8a8a94');box((A[0]+B[0])/2,(A[1]+B[1])/2+.5,(A[2]+B[2])/2,.1,.28,hyp(dx,dy,dz)+.1,'#b8bcc8',.12,0,Math.atan2(dx,dz),-Math.asin(dy/hyp(dx,dy,dz)));}if(Math.round((-ISL-6-z)/9)%4===0){const q=Math.round((-ISL-6-z)/36)%2?1:-1,x=px+q*8.4*Math.cos(a),zz=z-q*8.4*Math.sin(a),yy=hill3(x,zz);box(x,yy-.4,zz,.14,6.6,.14,'#3a3742');box(x-q*1.1,yy+6.1,zz,2.2,.12,.4,'#ffd8a0',7);}}
-  {const{x,z}=OBS,y=hill3(x,z);city.obs={x,y,z};cyl(x,y-14,z,17,14.4,'#6a6470');solid(x-12,x+12,z-12,z+12,y+.4,y-14);cyl(x,y+.4,z-5,7,5,'#d8c4a0');hip(x,y+5,z-5,20,4.4,20,'#2f7a5c');bld(x,z-5,9,9,4.6,{y0:y+9,style:1,lit:.95,wall:'#b03a2a',neon:'#ffc84a',ghost:1});hip(x,y+13.2,z-5,14,6,14,'#c8902e');solid(x-6,x+6,z-11,z+1,y+9,y);for(let k=0;k<18;k++){const a=k/18*TAU;box(x+Math.cos(a)*16.2,y+.4,z+Math.sin(a)*16.2,.2,1,.2,'#c8902e');if(k%2)lanT(x+Math.cos(a)*16.2,y+1.9,z+Math.sin(a)*16.2,'#ff6a2a',.4);}sign(x,y+7.6,z+2.4,11,2.75,0,hUV(23),'#ffd35c','#ff5a3c');}
+  {const{x,z}=OBS,y=hill3(x,z);city.obs={x,y,z};cyl(x,y-14,z,17,14.12,'#6a6470');solid(x-12,x+12,z-12,z+12,y+.12,y-14);cyl(x,y+.1,z-5,7,5.3,'#d8c4a0');hip(x,y+5,z-5,20,4.4,20,'#2f7a5c');bld(x,z-5,9,9,4.6,{y0:y+9,style:1,lit:.95,wall:'#b03a2a',neon:'#ffc84a',ghost:1});hip(x,y+13.2,z-5,14,6,14,'#c8902e');solid(x-6,x+6,z-11,z+1,y+9,y);for(let k=0;k<18;k++){const a=k/18*TAU;box(x+Math.cos(a)*16.2,y+.12,z+Math.sin(a)*16.2,.2,1,.2,'#c8902e');if(k%2)lanT(x+Math.cos(a)*16.2,y+1.62,z+Math.sin(a)*16.2,'#ff6a2a',.4);}sign(x,y+7.6,z+2.4,11,2.75,0,hUV(23),'#ffd35c','#ff5a3c');}
   city.tram={x0:310,z0:-ISL-4,x1:190,z1:-1955};{const T=city.tram,n=46;for(let k=0;k<n;k++){const u=(k+.5)/n,x=lerp(T.x0,T.x1,u),z=lerp(T.z0,T.z1,u),y=Math.max(hill3(x,z),0),l=(T.z0-T.z1)/n,y2=Math.max(0,hill3(lerp(T.x0,T.x1,u+.5/n),lerp(T.z0,T.z1,u+.5/n))),y1=Math.max(0,hill3(lerp(T.x0,T.x1,u-.5/n),lerp(T.z0,T.z1,u-.5/n))),pt=Math.atan2(y2-y1,l),ya=Math.atan2(T.x0-T.x1,T.z0-T.z1);box(x,y+.2,z,2.6,.3,hyp(l,y2-y1)*1.04,'#5a5058',0,0,ya,pt);if(k%3===0){box(x+2,y,z,.12,3.4,.12,'#3a3742');box(x+2,y+3.4,z,.3,.3,.3,'#ffd8a0',6);}}bld(T.x0,T.z0+9,16,12,6,{style:1,lit:.9,wall:'#a8382a',neon:'#ffc84a'});hip(T.x0,5.6,T.z0+9,21,4,17,'#2f7a5c');}
   for(let k=0;k<1500;k++){const x=r.r(-ISL+70,ISL-70),z=r.r(-2300,-ISL-10),y=hill3(x,z);if(y<2)continue;if(z>-1990&&road3(x,z).d<11)continue;const T=city.tram,u=(z-T.z0)/(T.z1-T.z0);if(abs(x-lerp(T.x0,T.x1,u))<6&&u<1.02)continue;if(hyp(x-city.obs.x,z-city.obs.z)<20)continue;tree(x,y-.4,z,r.r(1.8,3.8),r.p(['#23462f','#2c5638','#1f4030']));}
   // 먼 바다 건너의 섬 그림자
@@ -779,7 +780,14 @@ function genCity3(){
 }
 // 바닥: 북쪽 땅, 남쪽 땅, 다리 위 길
 function ground3(wg){const q=new THREE.Group(),add=(x0,x1,z0,z1)=>{const g=new THREE.PlaneGeometry(x1-x0,z1-z0,1,1);g.rotateX(-PI/2);g.translate((x0+x1)/2,0,(z0+z1)/2);const m=new THREE.Mesh(g,gndMat);m.renderOrder=1;q.add(m);};add(-ISL,ISL,-ISL,HZ0);add(-ISL,ISL,HZ1,ISL);for(const i of BRI){const w=i===14?19:14;add(L(i)-w,L(i)+w,HZ0,HZ1);}wg.add(q);
-  const u=new THREE.Mesh(gridGeo(-ISL-40,ISL+40,-2470,-ISL+.5,190,120,(x,z)=>hill3(x,z)-.05),peakMat);wg.add(u);return q;}
+  // 산: 넓은 땅은 성기게, 도로와 전망대 둘레는 촘촘한 띠를 따로 덮어서 보이는 땅과 바퀴가 닿는 땅을 맞춘다
+  const H=(x,z)=>hill3(x,z)-.05,fin=(g,f)=>{const p=g.attributes.position,n=g.attributes.normal,v=new V3();for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);v.set(hill3(x-1,z)-hill3(x+1,z),2,hill3(x,z-1)-hill3(x,z+1)).normalize();n.setXYZ(i,v.x,v.y,v.z);p.setY(i,f?f(x,z,i):p.getY(i));}wg.add(new THREE.Mesh(g,peakMat));};
+  fin(gridGeo(-ISL-40,ISL+40,-2470,-ISL+.5,190,120,()=>0),(x,z)=>H(x,z)-(z>-1985&&road3(x,z).d<21||hyp(x-OBS.x,z-OBS.z)<46?4:0));
+  const strip=(rows,m,at)=>{const P=[],I=[];for(let i=0;i<rows;i++)for(let j=0;j<m;j++)P.push(...at(i,j));for(let i=0;i<rows-1;i++)for(let j=0;j<m-1;j++){const a=i*m+j,b=a+1,c=a+m,d=c+1;I.push(a,b,c,b,d,c);}const X=k=>P[k*3],Z=k=>P[k*3+2],k=(rows>>1)*m+(m>>1)-1;if((Z(k+1)-Z(k))*(X(k+m)-X(k))-(X(k+1)-X(k))*(Z(k+m)-Z(k))<0)for(let t=0;t<I.length;t+=3){const w=I[t];I[t]=I[t+1];I[t+1]=w;}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(P.slice(),3));g.setIndex(I);fin(g);};
+  const O=[-36,-28,-22,-17,-13,-10,-7,-3.5,0,3.5,7,10,13,17,22,28,36],ZR=[];for(let z=-ISL+.5;z>-1962;){ZR.push(z);const s=(pathX3(z+2)-pathX3(z-2))/4;z-=3.6/hyp(1,s);}
+  strip(ZR.length,O.length,(i,j)=>{const z=ZR[i],s=(pathX3(z+2)-pathX3(z-2))/4,l=hyp(1,s),x=pathX3(z)+O[j]/l,zz=Math.min(z-O[j]*s/l,-ISL+.5);return[x,H(x,zz)-(abs(O[j])>30?.35:0),zz];});
+  const RR=[0,6,12,17,20,24,28,33,38,44,50,56,62,68];strip(RR.length,65,(i,j)=>{const a=j/64*TAU,x=OBS.x+Math.sin(a)*RR[i],z=OBS.z+Math.cos(a)*RR[i];return[x,H(x,z)-(i===RR.length-1?.35:0)-.01,z];});return q;}
 const peakMat=mkMat(/*glsl*/`varying vec3 vW,vN;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normal;gl_Position=projectionMatrix*viewMatrix*w;}`,/*glsl*/`varying vec3 vW,vN;
 float rx(float z){float t=-uGrid.w-z;return sin(t*.0105)*205.*smoothstep(0.,110.,t)+145.*smoothstep(120.,560.,t);}
 void main(){vec2 p=vW.xz;vec3 n=normalize(vN);float d=distance(vW,uCam),nz=fbm(p*.07),fi=vn(p*5.)*exp(-d*.04);vec3 a=mix(vec3(.030,.075,.040),vec3(.075,.125,.055),nz)*(.8+.4*fi);a=mix(a,vec3(.16,.14,.13),smoothstep(.86,.66,n.y)*.8);
@@ -1522,8 +1530,8 @@ let carId=0;
 function mkCar(model,x,z,yaw,o={}){const sp=VSPEC[model];const c=Object.assign({id:++carId,model,sp,x,y:0,z,vx:0,vy:0,vz:0,yaw,yr:0,pitch:0,roll:0,steer:0,thr:0,brk:0,hb:false,boost:false,hp:sp.hp,maxHp:sp.hp,mode:'phys',paint:pick(PAINT),neon:pick(DIST[distAt(x,z)].neon),driver:false,emp:0,burn:0,wr:0,sus:0,gy:0,look:newLook({umb:false,hat:2,coat:false}),idle:0,rev:0,stuck:0,navT:0,slip:0,onG:true},o);c.y=footH(x,z,c.y+.5);if(sp.sup){if(!o.paint)c.paint=pick(SUPC[model]);if(!o.neon)c.neon=SUPN[model];}if(o.hpMul){c.hp=c.maxHp=sp.hp*o.hpMul;}cars.push(c);return c;}
 const fwd=c=>[Math.sin(c.yaw),Math.cos(c.yaw)],vfOf=c=>c.vx*Math.sin(c.yaw)+c.vz*Math.cos(c.yaw);
 function cityHit(c,s,fx,fz,vf){
-  for(const o of s.l>3?[-s.l+s.w,-s.l*.35,s.l*.3,s.l-s.w]:[-s.l+s.w,0,s.l-s.w]){const p={x:c.x+fx*o,z:c.z+fz*o},h=pushOut(p,s.w,c.y,1.3);if(!h.hit)continue;c.x=p.x-fx*o;c.z=p.z-fz*o;const vn=c.vx*h.nx+c.vz*h.nz;if(vn<0){const j=-vn*1.22;c.vx+=h.nx*j;c.vz+=h.nz*j;c.yr+=clamp((fz*h.nx-fx*h.nz)*o*j*.05,-1.6,1.6);
-      if(-vn>6){const k=clamp((-vn-5)/30);hurtCar(c,(-vn-6)*1.5*(c===pl.car?1-G.up.body*.25:1),false);SFX.crash(k*att(c.x,c.z)+.05);burst(c.x+fx*o-h.nx*s.w,c.y+.6,c.z+fz*o-h.nz*s.w,8+k*24,9,col('#ffb35c'),.1,.5,{g:12,k:5,b:.4});if(c===pl.car)G.shake=Math.max(G.shake,k*.9);}else if(-vn<2&&abs(vf)>9&&rnd()<.4)part(c.x+fx*o-h.nx*s.w,c.y+.5,c.z+fz*o-h.nz*s.w,rnd(-3,3)-fx*4,rnd(1,4),rnd(-3,3)-fz*4,col('#ffcf8a'),.08,.35,{g:9,k:6});}}
+  for(const o of s.l>3?[-s.l+s.w,-s.l*.35,s.l*.3,s.l-s.w]:[-s.l+s.w,0,s.l-s.w]){const p={x:c.x+fx*o,z:c.z+fz*o},h=pushOut(p,s.w,c.y,1.3);if(!h.hit)continue;c.x=p.x-fx*o;c.z=p.z-fz*o;const vn=c.vx*h.nx+c.vz*h.nz;if(vn<0){const j=-vn+Math.min(-vn*.22,3.5);c.vx+=h.nx*j;c.vz+=h.nz*j;c.yr+=clamp((fz*h.nx-fx*h.nz)*o*j*.05,-1.6,1.6);
+      if(-vn>6){const k=clamp((-vn-5)/30);crashCar(c,(-vn-6)*1.5);SFX.crash(k*att(c.x,c.z)+.05);burst(c.x+fx*o-h.nx*s.w,c.y+.6,c.z+fz*o-h.nz*s.w,8+k*24,9,col('#ffb35c'),.1,.5,{g:12,k:5,b:.4});if(c===pl.car)G.shake=Math.max(G.shake,k*.9);}else if(-vn<2&&abs(vf)>9&&rnd()<.4)part(c.x+fx*o-h.nx*s.w,c.y+.5,c.z+fz*o-h.nz*s.w,rnd(-3,3)-fx*4,rnd(1,4),rnd(-3,3)-fz*4,col('#ffcf8a'),.08,.35,{g:9,k:6});}}
 }
 // 나는 차: 떠 있는 동안은 전진·선회·상승이 따로 움직인다
 function flyMove(c,dt){
@@ -1533,7 +1541,7 @@ function flyMove(c,dt){
   vf*=Math.exp(-dt*(.04+(c.thr||c.brk?0:.5)));const nl=vl*Math.exp(-(h>1.5?2.1:4.5)*dt);vf+=sgn(vf)*abs(vl-nl)*.35*(abs(vf)>3?1:0);vl=nl;
   c.yr=damp(c.yr,pw?c.steer*(1.6-clamp(abs(vf)/80)*.55)*(vf<-1?-1:1):0,5,dt);c.slip=0;c.vx=fx*vf+fz*vl;c.vz=fz*vf-fx*vl;c.yaw+=c.yr*dt;c.x+=c.vx*dt;c.z+=c.vz*dt;
   if(pw){let tv=up*(c.boost?25:17);if(!up){if(h<1.2&&(c.thr||abs(vf)>6))tv=(1.2-h)*3.2;else if(h<2.4&&abs(vf)<6&&!c.thr)tv=-1.8;}c.vy=damp(c.vy,tv,up?3.4:4.4,dt);}else c.vy-=20*dt;
-  const py=c.y;c.y+=c.vy*dt;const g2=Math.max(groundH(c.x,c.z,c.y+.02),pw?-2.3:-9);if(c.y<=g2){if(c.vy<-11){const k=clamp((-c.vy-9)/20);hurtCar(c,(-c.vy-11)*2.4,false);SFX.crash(k*att(c.x,c.z)+.05);if(c===pl.car)G.shake=Math.max(G.shake,k);burst(c.x,g2+.2,c.z,14,6,col('#ffcf8a'),.12,.5,{g:9,b:.3});}c.y=g2;c.vy=Math.max(0,c.vy);}
+  const py=c.y;c.y+=c.vy*dt;const g2=Math.max(groundH(c.x,c.z,c.y+.02),pw?-2.3:-9);if(c.y<=g2){if(c.vy<-11){const k=clamp((-c.vy-9)/20);crashCar(c,(-c.vy-11)*2.4);SFX.crash(k*att(c.x,c.z)+.05);if(c===pl.car)G.shake=Math.max(G.shake,k);burst(c.x,g2+.2,c.z,14,6,col('#ffcf8a'),.12,.5,{g:9,b:.3});}c.y=g2;c.vy=Math.max(0,c.vy);}
   for(let v=0;v<2;v++){const d=deckY(c.x,c.z,v);if(d>4&&c.y<d-1.1&&c.y+1.9>d-.9){c.y=Math.min(c.y,d-2.8);c.vy=Math.min(c.vy,0);}}
   if(c.y>250){c.y=250;c.vy=Math.min(c.vy,0);}for(const k of['x','z'])if(c[k]<BND[k+0]||c[k]>BND[k+1]){c[k]=clamp(c[k],BND[k+0],BND[k+1]);c['v'+k]*=-.3;if(c===pl.car)toast('','여기부터는 신호가 안 닿는다');}
   fx=Math.sin(c.yaw);fz=Math.cos(c.yaw);c.pitch=damp(c.pitch,c.onG?0:clamp(c.vy*.013-c.thr*.05+c.brk*.06,-.3,.3),3.5,dt);c.roll=damp(c.roll,c.onG?0:clamp(-c.yr*(vf*.011+.13),-.62,.62),4,dt);cityHit(c,s,fx,fz,vf);
@@ -1546,7 +1554,7 @@ function flyMove(c,dt){
 function flyPos(i){const f=city.fly[i],T0=U.uTime.value,t=(f.p+T0*f.v)%(U.uFlyR.value*2)-U.uFlyR.value,s=Math.sin(f.a),c=Math.cos(f.a);return{x:s*t+c*f.o,y:f.y+Math.sin(T0*.7+f.p)*.8,z:c*t-s*f.o};}
 const flyShow=(i,v)=>{const f=city.fly[i];city.flyM.setMatrixAt(i,tmat(0,v?f.y:-900,0,1,1,1));city.flyM.instanceMatrix.needsUpdate=true;};
 function updSky(dt){G.sky=null;const T0=pp(),c=pl.car;let bd=c?13:9;for(let i=0;i<city.fly.length;i++){const f=city.fly[i];if(f.hid>0){f.hid-=dt;if(f.hid<=0)flyShow(i,true);continue;}if(T0.y<14)continue;if(abs(f.y-T0.y)>14)continue;const p=flyPos(i),d=hyp(p.x-T0.x,p.y-T0.y,p.z-T0.z);
-    if(c&&d<3.1&&!(c.bmp>G.t)){c.bmp=G.t+.8;const k=(c.x-p.x)/(d||1),q=(c.z-p.z)/(d||1);c.vx+=k*9;c.vz+=q*9;c.vy+=(c.y>=p.y?5:-5);hurtCar(c,9,false);SFX.crash(.5);G.shake=Math.max(G.shake,.5);burst((c.x+p.x)/2,p.y+.6,(c.z+p.z)/2,18,8,col('#ffcf8a'),.12,.5,{g:10,k:5});}
+    if(c&&d<3.1&&!(c.bmp>G.t)){c.bmp=G.t+.8;const k=(c.x-p.x)/(d||1),q=(c.z-p.z)/(d||1);c.vx+=k*9;c.vz+=q*9;c.vy+=(c.y>=p.y?5:-5);crashCar(c,9);SFX.crash(.5);G.shake=Math.max(G.shake,.5);burst((c.x+p.x)/2,p.y+.6,(c.z+p.z)/2,18,8,col('#ffcf8a'),.12,.5,{g:10,k:5});}
     if(d<bd&&pl.down===undefined&&!(c&&!c.sp.fly)){bd=d;G.sky=i;}}}
 function takeSky(i){const f=city.fly[i],p=flyPos(i);f.hid=45;flyShow(i,false);if(pl.car)exitCar(true);const c=mkCar(WORLDS[WI].sky,p.x,p.z,f.a,{mode:'phys'});c.y=p.y;c.vx=Math.sin(f.a)*f.v;c.vz=Math.cos(f.a)*f.v;enterCar(c);crime(.2);G.sky=null;G.shake=.3;}
 function physCar(c,dt){
@@ -1556,13 +1564,15 @@ function physCar(c,dt){
   const gy=c.gy=groundH(c.x,c.z,c.y);const was=c.onG;c.onG=c.y<=gy+.08;c.brakeL=c.brk>0&&vf>.5||c.hb;
   if(c.onG){const mx=s.v*(c.boost?1.28:1);if(c.thr&&pw){vf+=c.thr*s.acc*(c.boost?1.75:1)*Math.max(0,1-Math.max(vf,0)/mx)*dt*(vf<0?1.8:1);}
     if(c.brk&&(pw||vf>0)){if(vf>.6)vf=Math.max(0,vf-30*c.brk*dt);else if(pw)vf=Math.max(-13,vf-s.acc*.7*c.brk*dt);}
-    vf*=Math.exp(-dt*(.05+(c.thr||c.brk?0:.42)+(c.hb?.75:0)+(pw?0:.6)));const gr=c.hb?1.5:s.grip*(U.uRain.value>.5?.86:1)/(1+Math.max(0,abs(vl)-6)*.06),nl=vl*Math.exp(-gr*dt);vf+=sgn(vf)*abs(vl-nl)*.42*(abs(vf)>3?1:0);vl=nl;
+    vf*=Math.exp(-dt*(.05+(c.thr||c.brk?0:.42)+(c.hb?.75:0)+(pw?0:.6)));const gr=c.hb?1.5:s.grip*(U.uRain.value>.5?.86:1)/(1+Math.max(0,abs(vl)-6)*.06),nl=vl*Math.exp(-gr*dt),v1=Math.max(abs(vf),mx);vf+=sgn(vf)*abs(vl-nl)*.42*(abs(vf)>3?1:0);vf=clamp(vf,-v1,v1);vl=nl;
     const ms=s.st/(1+abs(vf)*.052),ty=clamp(vf*Math.tan(c.steer*ms)/(s.l*1.25)*(c.hb?1.7:1),-2.9,2.9);c.yr=damp(c.yr,ty,c.hb?6:11,dt);}
   else c.yr*=Math.exp(-.5*dt);
   c.slip=abs(vl);c.vx=fx*vf+fz*vl;c.vz=fz*vf-fx*vl;c.yaw+=c.yr*dt;c.x+=c.vx*dt;c.z+=c.vz*dt;c.wr+=vf/s.r*dt;
-  const py=c.y,g2=groundH(c.x,c.z,c.y+.02);c.vy-=23*dt;c.y+=c.vy*dt;
-  if(c.y<=g2||(was&&g2>c.y-.02-abs(vf)*dt*.32&&c.vy<1.2&&g2>-1)){if(c.vy<-9){const k=clamp((-c.vy-8)/20);if(c===pl.car){G.shake=Math.max(G.shake,k*.7);SFX.crash(k*.6);}burst(c.x,g2+.2,c.z,14,6,col('#ffcf8a'),.12,.5,{g:9,b:.3});if(c.vy<-19)hurtCar(c,(-c.vy-17)*2.2,false);}
-    c.y=g2;c.vy=clamp((g2-py)/Math.max(dt,.004),-9,17);}
+  const py=c.y,g2=groundH(c.x,c.z,c.y+.02),mv=hyp(c.vx,c.vz)*dt;c.vy-=23*dt;c.y+=c.vy*dt;
+  // 점프대가 아니면 언덕마루나 고가 끝에서도 바퀴가 땅을 놓치지 않는다
+  if(c.y<=g2||(was&&!c.rmp&&g2>py-.03-mv*(HILL&&c.z<-ISL?1.7:.9)&&g2>-1)){if(c.vy<-9){const k=clamp((-c.vy-8)/20);if(c===pl.car){G.shake=Math.max(G.shake,k*.7);SFX.crash(k*.6);}burst(c.x,g2+.2,c.z,14,6,col('#ffcf8a'),.12,.5,{g:9,b:.3});if(c.vy<-19)crashCar(c,(-c.vy-17)*2.2);}
+    // 위로 솟는 힘은 비탈에서만 생긴다. 턱이나 구조물 윗면에 올라설 때는 없다
+    const g1=roadH(c.x,c.z,c.y+.02),rp=_ramp,rs=g2-py;c.y=g2;c.vy=g2>g1+.01||abs(rs)>mv*.8+.02?0:clamp(rs/Math.max(dt,.004),-9,rp?17:2);c.rmp=rp;}else c.rmp=false;
   c.gy=g2;const l=s.l*.8;fx=Math.sin(c.yaw);fz=Math.cos(c.yaw);let tp=c.pitch;
   if(c.onG){const a=groundH(c.x+fx*l,c.z+fz*l,c.y+.4),b=groundH(c.x-fx*l,c.z-fz*l,c.y+.4);tp=abs(a-b)<l*1.4&&a>-1&&b>-1?Math.atan2(a-b,2*l):0;tp+=clamp((c.thr*(pw)-c.brk*(vf>1?1.6:0))*.022,-.04,.04);}else tp=clamp(c.vy*.018,-.3,.3);
   c.pitch=damp(c.pitch,tp,c.onG?13:3,dt);c.roll=damp(c.roll,s.bike?clamp(-c.yr*vf*.033,-.85,.85):clamp(c.yr*vf*.0032,-.09,.09),8,dt);
@@ -1573,6 +1583,8 @@ function physCar(c,dt){
   else if(c.boost&&c.thr&&pw)for(const q of s.bike?[0]:[-1,1])part(c.x-fx*(s.l+.1)+fz*q*.4,c.y+.45,c.z-fz*(s.l+.1)-fx*q*.4,c.vx*.6-fx*9,rnd(-.3,.6),c.vz*.6-fz*9,col(c.neon),.42,.2,{k:6});
 }
 const halt=c=>{const v=vfOf(c);c.thr=v<-.8?.6:0;c.brk=v>.8?1:0;c.hb=true;};
+// 부딪힌 피해. 내가 모는 차는 훨씬 덜 받고, 한 번에 깎이는 양에 한도가 있고, 연달아 긁혀도 한 번으로 친다
+function crashCar(c,d,byP=false){if(c!==pl.car){hurtCar(c,d,byP);return;}if(G.t<(c.crT||0))return;const q=Math.min((d-6)*.2,c.maxHp*.07)*(1-G.up.body*.25);if(q<=0)return;c.crT=G.t+.45;hurtCar(c,q,byP);}
 function hurtCar(c,d,byP,src){if(c.hp<=0||c.god)return;c.hp-=d;if(byP&&c.mode==='lane'&&!c.rail)c.mode='panic';if(c.hp<=c.maxHp*.35&&!c.burn&&!c.sp.mount)c.burn=.001;if(c.hp<=0)explodeCar(c,byP);}
 // 주작 부르기: 땅에 있으면 곁에 내려앉고, 떨어지는 중이면 등으로 받아 준다
 function callBird(){if(pl.car){if(pl.car.sp.mount)SFX.cry();else{SFX.no();toast('','차에서 내려서 불러야 날아온다');}return;}if((G.birdCd||0)>G.t){SFX.no();toast('','주작이 기운을 모으는 중, '+Math.ceil(G.birdCd-G.t)+'초');return;}
@@ -1596,8 +1608,8 @@ function carPairs(){
       if(!bn)continue;const[nx,nz,ta,tb]=bn,ma=a.sp.m*(a.rail?60:a.mode==='park'?1.3:1),mb=b.sp.m*(b.rail?60:b.mode==='park'?1.3:1),wa=mb/(ma+mb),wb=1-wa;
       const rv=(b.vx-a.vx)*nx+(b.vz-a.vz)*nz;const wake=c=>{if(c.rail)return;if(c.mode==='lane'||c.mode==='park'){c.mode=c.driver?'panic':'phys';c.idle=0;}};if(rv<-1.2){wake(a);wake(b);}
       a.x-=nx*bd*wa;a.z-=nz*bd*wa;b.x+=nx*bd*wb;b.z+=nz*bd*wb;
-      if(rv<0){const J=-rv*1.25;a.vx-=nx*J*wa;a.vz-=nz*J*wa;b.vx+=nx*J*wb;b.vz+=nz*J*wb;const fa=fwd(a),fb=fwd(b);a.yr-=clamp((fa[1]*nx-fa[0]*nz)*ta*J*wa*.12,-2,2);b.yr+=clamp((fb[1]*nx-fb[0]*nz)*tb*J*wb*.12,-2,2);
-        if(-rv>4){const k=clamp((-rv-3)/28),P=a===pl.car||b===pl.car,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2;hurtCar(a,(-rv-4)*2*wa*(a===pl.car?.55-G.up.body*.15:1),P);hurtCar(b,(-rv-4)*2*wb*(b===pl.car?.55-G.up.body*.15:1),P);SFX.crash(k*att(mx,mz)+.04);burst(a.x+nx*a.sp.w+fa[0]*ta,a.y+.6,a.z+nz*a.sp.w+fa[1]*ta,8+k*22,8,col('#ffcf8a'),.1,.5,{g:12,k:5,b:.4});if(P){G.shake=Math.max(G.shake,k*.8);const o=a===pl.car?b:a;if(o.police&&-rv>7)crime(.35,1);else if(!o.foe&&o.driver&&-rv>12)crime(.22);}}}
+      if(rv<0){const J=-rv+Math.min(-rv*.25,4);a.vx-=nx*J*wa;a.vz-=nz*J*wa;b.vx+=nx*J*wb;b.vz+=nz*J*wb;const fa=fwd(a),fb=fwd(b);a.yr-=clamp((fa[1]*nx-fa[0]*nz)*ta*J*wa*.12,-2,2);b.yr+=clamp((fb[1]*nx-fb[0]*nz)*tb*J*wb*.12,-2,2);
+        if(-rv>4){const k=clamp((-rv-3)/28),P=a===pl.car||b===pl.car,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2;crashCar(a,(-rv-4)*2*wa,P);crashCar(b,(-rv-4)*2*wb,P);SFX.crash(k*att(mx,mz)+.04);burst(a.x+nx*a.sp.w+fa[0]*ta,a.y+.6,a.z+nz*a.sp.w+fa[1]*ta,8+k*22,8,col('#ffcf8a'),.1,.5,{g:12,k:5,b:.4});if(P){G.shake=Math.max(G.shake,k*.8);const o=a===pl.car?b:a;if(o.police&&-rv>7)crime(.35,1);else if(!o.foe&&o.driver&&-rv>12)crime(.22);}}}
     }}}
 // 신호등: 축 0=동서, 1=남북 / 0 초록 1 노랑 2 빨강
 const lightAt=(i,j,ax)=>{if(wetRow(j))return ax?0:2;const p=(G.t+((i*3+j*5)%4)*5)%20,q=ax?(p+10)%20:p;return q<8?0:q<10?1:2;};
@@ -1687,7 +1699,7 @@ const empR=()=>24+G.up.emp*7;
 function updEmp(dt){for(let i=0;i<3;i++){const e=G.emps[i],u=U.uEmp.value[i];if(!e){u.w=0;continue;}const a=e.t;e.t+=dt;if(a<e.dur-1&&e.t>=e.dur-1)SFX.on();if(e.t>e.dur){G.emps[i]=null;u.w=0;continue;}const f=e.t>e.dur-1?(Math.sin(e.t*70)>0?.35:.9)*(e.dur-e.t):1;u.set(e.x,e.z,e.r*clamp(e.t*2.6),f);}}
 
 // ── 주인공이 맞거나 쓰러질 때
-function hurtPl(d,x,z){if(pl.inv>0||pl.down!==undefined||G.mode!=='play')return;if(pl.car){hurtCar(pl.car,d*.8*(1-G.up.body*.25),false);G.flash=.3;return;}pl.hp-=d;G.flash=Math.min(1,.35+d/50);pl.hurtT=G.t;SFX.hurt();G.shake=Math.max(G.shake,.18+d*.008);if(pl.hp<=0)diePl();}
+function hurtPl(d,x,z){if(pl.inv>0||pl.down!==undefined||G.mode!=='play')return;if(pl.car){hurtCar(pl.car,d*.55*(1-G.up.body*.25),false);G.flash=.3;return;}pl.hp-=d;G.flash=Math.min(1,.35+d/50);pl.hurtT=G.t;SFX.hurt();G.shake=Math.max(G.shake,.18+d*.008);if(pl.hp<=0)diePl();}
 function diePl(){pl.hp=0;pl.down=0;SFX.lose();G.slow=.35;toast('정신을 잃었다','가까운 개조소로 옮겨지는 중');G.dieT=3.2;}
 function revive(){const c=city.clinics.reduce((a,b)=>hyp(a.x-pl.x,a.z-pl.z)<hyp(b.x-pl.x,b.z-pl.z)?a:b);const fee=Math.min(G.lm,Math.round(G.lm*.08));G.lm-=fee;place(c.x,c.z+3,0);pl.down=undefined;pl.hp=maxHp();pl.en=maxEn();G.heat=0;G.slow=1;clearFoes();if(G.ms)failM('임무 실패: 정신을 잃었다');if(fee)toast('','치료비 '+fee+' 루멘을 냈다');save();}
 function place(x,z,yaw){if(pl.car)exitCar(true);pl.glA=pl.gl=false;pl.x=x;pl.z=z;pl.y=footH(x,z,.5);pl.vx=pl.vz=pl.vy=0;pl.yaw=yaw;ca.yaw=yaw;ca.pitch=-.08;ca.x=x;ca.z=z;ca.snap=true;G.fill=1;for(let i=0;i<30;i++)popTraffic();G.fill=0;}

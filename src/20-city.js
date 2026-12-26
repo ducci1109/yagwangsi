@@ -177,9 +177,10 @@ function deckY(x,z,v){const D=DECK[v];if(!D)return -99;const a=abs(D.v?z:x),o=ab
 const onIsland=(x,z)=>baseH(x,z)>-1;
 const baseH=(x,z)=>WI===2?base3(x,z):DAY?base2(x,z):abs(x)<ISL&&abs(z)<ISL||hyp(x-LH.x,z-LH.z)<22?0:-9;
 const footH=(x,z,y)=>{const g=groundH(x,z,y);return g<-3.7?0:g;};
-function groundH(x,z,y){let h=baseH(x,z);for(let v=0;v<2;v++){const d=deckY(x,z,v);if(d>h&&y>d-1.1)h=d;}
-  for(const r of city.ramps){const u=(z-r.z)*r.d+r.len/2;if(abs(x-r.x)<r.w/2&&u>0&&u<r.len){const q=r.h*u/r.len;if(q>h&&y>q-.9)h=q;}}
-  const c=city.cells[cellI(z)*(NL+2)+cellI(x)];for(const s of c)if(s.h>h&&y>s.h-.5&&x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1)h=s.h;return h;}
+let _ramp=false;
+function roadH(x,z,y){let h=baseH(x,z);_ramp=false;for(let v=0;v<2;v++){const d=deckY(x,z,v);if(d>h&&y>d-1.1)h=d;}
+  for(const r of city.ramps){const u=(z-r.z)*r.d+r.len/2;if(abs(x-r.x)<r.w/2&&u>0&&u<r.len){const q=r.h*u/r.len;if(q>h&&y>q-.9){h=q;_ramp=true;}}}return h;}
+function groundH(x,z,y){let h=roadH(x,z,y);const c=city.cells[cellI(z)*(NL+2)+cellI(x)];for(const s of c)if(s.h>h&&y>s.h-.5&&x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1)h=s.h;return h;}
 const _hit={hit:false,nx:0,nz:0,d:0};
 function pushOut(o,r,y,H=1.4){ // 원을 건물 밖으로
   _hit.hit=false;const c=city.cells[cellI(o.z)*(NL+2)+cellI(o.x)];

@@ -19,7 +19,7 @@ const empR=()=>24+G.up.emp*7;
 function updEmp(dt){for(let i=0;i<3;i++){const e=G.emps[i],u=U.uEmp.value[i];if(!e){u.w=0;continue;}const a=e.t;e.t+=dt;if(a<e.dur-1&&e.t>=e.dur-1)SFX.on();if(e.t>e.dur){G.emps[i]=null;u.w=0;continue;}const f=e.t>e.dur-1?(Math.sin(e.t*70)>0?.35:.9)*(e.dur-e.t):1;u.set(e.x,e.z,e.r*clamp(e.t*2.6),f);}}
 
 // ── 주인공이 맞거나 쓰러질 때
-function hurtPl(d,x,z){if(pl.inv>0||pl.down!==undefined||G.mode!=='play')return;if(pl.car){hurtCar(pl.car,d*.8*(1-G.up.body*.25),false);G.flash=.3;return;}pl.hp-=d;G.flash=Math.min(1,.35+d/50);pl.hurtT=G.t;SFX.hurt();G.shake=Math.max(G.shake,.18+d*.008);if(pl.hp<=0)diePl();}
+function hurtPl(d,x,z){if(pl.inv>0||pl.down!==undefined||G.mode!=='play')return;if(pl.car){hurtCar(pl.car,d*.55*(1-G.up.body*.25),false);G.flash=.3;return;}pl.hp-=d;G.flash=Math.min(1,.35+d/50);pl.hurtT=G.t;SFX.hurt();G.shake=Math.max(G.shake,.18+d*.008);if(pl.hp<=0)diePl();}
 function diePl(){pl.hp=0;pl.down=0;SFX.lose();G.slow=.35;toast('정신을 잃었다','가까운 개조소로 옮겨지는 중');G.dieT=3.2;}
 function revive(){const c=city.clinics.reduce((a,b)=>hyp(a.x-pl.x,a.z-pl.z)<hyp(b.x-pl.x,b.z-pl.z)?a:b);const fee=Math.min(G.lm,Math.round(G.lm*.08));G.lm-=fee;place(c.x,c.z+3,0);pl.down=undefined;pl.hp=maxHp();pl.en=maxEn();G.heat=0;G.slow=1;clearFoes();if(G.ms)failM('임무 실패: 정신을 잃었다');if(fee)toast('','치료비 '+fee+' 루멘을 냈다');save();}
 function place(x,z,yaw){if(pl.car)exitCar(true);pl.glA=pl.gl=false;pl.x=x;pl.z=z;pl.y=footH(x,z,.5);pl.vx=pl.vz=pl.vy=0;pl.yaw=yaw;ca.yaw=yaw;ca.pitch=-.08;ca.x=x;ca.z=z;ca.snap=true;G.fill=1;for(let i=0;i<30;i++)popTraffic();G.fill=0;}
